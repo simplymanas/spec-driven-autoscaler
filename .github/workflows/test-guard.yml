@@ -4,6 +4,7 @@ on:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled]
 permissions:
   contents: read
+  actions: read # to find when the head commit was pushed
   pull-requests: write # only to take the approval label off after a new push
 concurrency:
   group: test-guard-${{ github.event.pull_request.number }}

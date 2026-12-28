@@ -43,7 +43,7 @@ That gate doesn't work on a one-person repo, so CI adds one that does. [test-gua
 - a person (not a bot, not an app) added the `test-change-approved` label, and
 - the PR description has a line like `Test change reason: R3 on-call asked for 10 minutes, not 5`, naming a rule or property the spec has.
 
-Adding scenarios and tests needs no label. A new push takes the label off, so the approval always covers the latest diff. The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
+Adding scenarios and tests needs no label. A label added before the latest push doesn't count, and a new push takes it off, so the approval always covers the latest diff. (The time check matters on PRs from forks, where the workflow can't remove labels.) The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
 
 ## Already have Cucumber scenarios?
 
