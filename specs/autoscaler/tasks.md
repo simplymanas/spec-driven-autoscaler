@@ -12,3 +12,4 @@ From `design.md`. Each task names the spec IDs it covers and how it's checked. D
 | 6 | CLI `bin/plan.mjs` and an example batch | (none) | `npm run example` | Done |
 | 7 | Traceability script and CI workflow | All | `npm run trace` in CI | Done |
 | 8 | Performance check: 10,000 services in under 1 s | Constraints | `test/performance.test.mjs` | Done |
+| 9 | Test-change guard in CI, and branch protection on `main` requiring it | Change policy | `test/test-change-guard.test.mjs`, `test-guard` in CI | Done |

@@ -6,7 +6,7 @@ The rule: every minute, an autoscaler decides how many instances to add to each 
 
 ```sh
 npm install
-npm test          # traceability check, then 15 Gherkin scenarios, then 13 unit and property tests
+npm test          # traceability check, then 15 Gherkin scenarios, then 23 unit and property tests
 npm run example   # decide a sample batch of services
 ```
 
@@ -23,13 +23,14 @@ Needs Node.js 22.12 or later.
 | 5. Code | [src/](src/) | `validate.mjs` (R5), `decide.mjs` (R1–R5), `plan.mjs` (R6, R7) |
 | 6. Properties | [test/properties.test.mjs](test/properties.test.mjs) | P1–P5 on thousands of random inputs (fast-check) |
 | 7. Traceability | [scripts/check-traceability.mjs](scripts/check-traceability.mjs) | Fails if a rule has no scenario or a property has no test |
+| 8. Test-change guard | [.github/workflows/test-guard.yml](.github/workflows/test-guard.yml), [scripts/check-test-changes.mjs](scripts/check-test-changes.mjs) | Fails a PR that changes existing scenarios or tests without a person's approval (see below) |
 
 ## What each layer catches
 
 Try these yourself:
 
 - **Delete the stale-metrics check** in `src/decide.mjs` (the `STALE_METRICS` line). Three scenarios fail, including "Metrics older than 5 minutes block scaling".
-- **Remove `Math.max(0, ...)`** from the quota cap. All 15 scenarios still pass. Property P1 fails with a counterexample: a service already over quota is told to add -1 instances.
+- **Remove `Math.max(0, ...)`** from the quota cap. All 15 scenarios still pass. Properties P1 and P4 fail. P1's counterexample: a service already over quota is told to add -1 instances.
 - **Add `### R8 ...` to the spec** without a scenario. `npm run trace` fails: `R8 is in the spec but no scenario is tagged @R8`.
 
 Examples are where people agree on behaviour. Properties cover the inputs nobody wrote an example for. The traceability check stops the spec from quietly getting ahead of the tests.

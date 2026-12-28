@@ -118,6 +118,7 @@ The threshold (5 minutes) is an exported constant, named after the spec's wordin
 | Validation | node:test | Each field's edge cases for R5 | `test/validate.test.mjs` |
 | Traceability | script | Every R has a tagged scenario; every P has a property test | `scripts/check-traceability.mjs` |
 | Performance | node:test | 10,000 services in under 1 s | `test/performance.test.mjs` |
+| Test changes | CI (`test-guard`) | Existing scenarios and tests change only with a person's label and a reason naming the rule | `scripts/check-test-changes.mjs`, `test/test-change-guard.test.mjs` |
 
 Why both examples and properties: the examples are where people agree on behaviour, because "8 running, need 6, add 8" is something a person can check by eye. But examples only cover the inputs someone thought of. The properties cover the rest: a random input that adds 5 instances when the step is 4 fails P1 even though no scenario asked about it.
 
@@ -142,7 +143,8 @@ Branch protection on `main` requires the guard and the tests to pass, with admin
 | Risk | Mitigation |
 |---|---|
 | A hollow step definition makes scenarios pass without checking anything | Review every new step; the property tests check the same code independently |
-| The spec and the code drift apart | Traceability check in CI; spec changes need a code owner |
+| The spec and the code drift apart | Traceability check in CI; spec changes need a code owner (a prompt, not a gate, on a one-person repo) |
+| An agent edits a test to make it pass | `test-guard` fails the PR unless a person adds the label and the reason; branch protection makes that a gate |
 | The forecast is wrong | Out of scope, but headroom absorbs normal error, and R2 caps the cost |
 | Thresholds change (e.g. 10 minutes instead of 5) | One constant, one scenario, one spec line; the PR shows all three |
 
