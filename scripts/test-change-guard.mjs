@@ -41,7 +41,13 @@ export function lastLabelEvent(events) {
 
 export const specIdsFrom = (spec) => new Set([...spec.matchAll(/^### ((?:R|P)\d+)\b/gm)].map((m) => m[1]));
 
-export function evaluate({ touched, labelEvent, reason, specIds }) {
+// A label added before the latest push approved an older diff. pushedAt comes from
+// GitHub's clock (when the head commit's first workflow run was created), not from
+// the commit's own dates, which the author can set to anything.
+export const labelPredatesPush = (labelEvent, pushedAt) =>
+  Boolean(pushedAt) && new Date(labelEvent.created_at) <= new Date(pushedAt);
+
+export function evaluate({ touched, labelEvent, reason, specIds, pushedAt }) {
   if (touched.length === 0) return [];
   const problems = [];
   const files = [...new Set(touched.map((t) => t.file))];
@@ -54,6 +60,8 @@ export function evaluate({ touched, labelEvent, reason, specIds }) {
       problems.push(`The '${LABEL}' label was added by ${actor?.login ?? 'an unknown account'}, not a person.`);
     } else if (app) {
       problems.push(`The '${LABEL}' label was added through ${app.name ? `the ${app.name} app` : 'a GitHub App'}, not by a person directly.`);
+    } else if (labelPredatesPush(labelEvent, pushedAt)) {
+      problems.push(`The '${LABEL}' label was added at ${labelEvent.created_at}, before the latest push at ${pushedAt}. A person must look at the new diff and add it again.`);
     }
   }
 

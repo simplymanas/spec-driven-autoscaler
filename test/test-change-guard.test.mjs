@@ -95,3 +95,12 @@ test('lastLabelEvent ignores a label that was taken off again', () => {
   assert.equal(lastLabelEvent([person, off]), null);
   assert.equal(lastLabelEvent([off, person, other]), person);
 });
+
+test('a label added before the latest push fails, one added after passes', () => {
+  const labelled = { ...person, created_at: '2026-12-28T10:00:00Z' };
+  const reason = 'R3 on-call asked for 10 minutes, not 5';
+  const stale = evaluate({ touched, labelEvent: labelled, reason, specIds, pushedAt: '2026-12-28T10:05:00Z' });
+  assert.equal(stale.length, 1);
+  assert.match(stale[0], /before the latest push at 2026-12-28T10:05:00Z/);
+  assert.deepEqual(evaluate({ touched, labelEvent: labelled, reason, specIds, pushedAt: '2026-12-28T09:55:00Z' }), []);
+});
