@@ -103,6 +103,7 @@ When R2 doesn't apply and the need is positive, add − need < step.
 
 - A person approves every change to this spec and to existing scenarios and tests.
 - A coding agent may propose new scenarios, step definitions, tests and code. It may not change or delete an existing scenario, test or assertion without asking.
+- CI enforces the point above: such a change needs the `test-change-approved` label, added by a person, and a `Test change reason:` line in the PR that names the rule or property it changes.
 - Every rule and property keeps its ID. Retire an ID; don't reuse it.
 
 ## Open questions (not in v1)

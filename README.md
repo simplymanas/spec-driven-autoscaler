@@ -38,6 +38,13 @@ Examples are where people agree on behaviour. Properties cover the inputs nobody
 
 [AGENTS.md](AGENTS.md) holds the rules (Claude Code reads it through [CLAUDE.md](CLAUDE.md)). In short: the spec, existing scenarios and existing tests are fixed unless a person agrees; make the tests pass by changing `src/`. [.github/CODEOWNERS](.github/CODEOWNERS) names a reviewer for `specs/`, `features/` and `test/`; turn on branch protection with code-owner review to make that a gate.
 
+That gate doesn't work on a one-person repo, so CI adds one that does. [test-guard](.github/workflows/test-guard.yml) fails a pull request that changes or deletes an existing line in `features/`, `test/` or the checks themselves, unless:
+
+- a person (not a bot, not an app) added the `test-change-approved` label, and
+- the PR description has a line like `Test change reason: R3 on-call asked for 10 minutes, not 5`, naming a rule or property the spec has.
+
+Adding scenarios and tests needs no label. A new push takes the label off, so the approval always covers the latest diff. The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
+
 ## Already have Cucumber scenarios?
 
 They're the examples half of a spec already. What Gherkin can't hold: properties that hold for every input, data-quality rules, constraints, non-goals and the change policy. Put those in a `spec.md` next to the features, give each rule an ID, and tag the scenarios.
