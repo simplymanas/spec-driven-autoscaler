@@ -135,6 +135,8 @@ The agent works from this folder, in this order: `spec.md`, then `design.md`, th
 
 The gate that does work on one-person repos is `.github/workflows/test-guard.yml`. A PR that changes or deletes an existing line in `features/`, `test/` or the checks fails unless a person added the `test-change-approved` label and the PR description gives a `Test change reason:` that names a spec ID. A label added before the latest push doesn't count, and a new push removes it. The reason names the rule so that, months later, a changed test can be traced to the spec change that moved it.
 
+Branch protection on `main` requires the guard and the tests to pass, with admins included. Required checks, unlike required code-owner review, work on a one-person repo.
+
 ## 9. Risks
 
 | Risk | Mitigation |

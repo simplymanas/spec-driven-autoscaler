@@ -45,6 +45,8 @@ That gate doesn't work on a one-person repo, so CI adds one that does. [test-gua
 
 Adding scenarios and tests needs no label. A label added before the latest push doesn't count, and a new push takes it off, so the approval always covers the latest diff. (The time check matters on PRs from forks, where the workflow can't remove labels.) The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
 
+A failing check only blocks a merge if branch protection requires it. Here, `main` requires `guard`, `test (22)` and `test (24)` to pass, with admins included, and allows no force-pushes. Without that, the guard is a red mark you can merge past.
+
 ## Already have Cucumber scenarios?
 
 They're the examples half of a spec already. What Gherkin can't hold: properties that hold for every input, data-quality rules, constraints, non-goals and the change policy. Put those in a `spec.md` next to the features, give each rule an ID, and tag the scenarios.
