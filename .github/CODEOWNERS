@@ -1,0 +1,5 @@
+# A person reviews every change to the spec, the agreed scenarios and the tests.
+/specs/     @simplymanas
+/features/  @simplymanas
+/test/      @simplymanas
+/AGENTS.md  @simplymanas
