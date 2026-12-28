@@ -1,17 +1,17 @@
-// Constraint from the spec: a nightly batch of 50,000 lines decides in under 1 second.
+// Constraint from the spec: decides 10,000 services in under 1 second.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { plan } from '../src/plan.mjs';
 
-test('50,000 lines in under 1 second', () => {
-  const lines = Array.from({ length: 50_000 }, (_, i) => ({
-    sku: `SKU-${String(i).padStart(5, '0')}`,
-    forecast: (i * 7) % 200, safetyStock: 10, onHand: (i * 3) % 90, inTransit: i % 12,
-    caseSize: 6 + (i % 3) * 6, capacity: 240, countAgeHours: i % 8, lifeOnArrivalDays: 1 + (i % 6),
+test('10,000 services in under 1 second', () => {
+  const readings = Array.from({ length: 10_000 }, (_, i) => ({
+    service: `svc-${String(i).padStart(5, '0')}`,
+    demand: (i * 7) % 200, headroom: 4, running: (i * 3) % 90, pending: i % 6,
+    step: 1 + (i % 4), quota: 240, metricsAgeMinutes: i % 7,
   }));
   const start = performance.now();
-  const result = plan(lines);
+  const result = plan(readings);
   const ms = performance.now() - start;
-  assert.equal(result.summary.lines, 50_000);
+  assert.equal(result.summary.services, 10_000);
   assert.ok(ms < 1000, `took ${ms.toFixed(0)} ms`);
 });

@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const spec = readFileSync(join(root, 'specs/replenishment/spec.md'), 'utf8');
+const spec = readFileSync(join(root, 'specs/autoscaler/spec.md'), 'utf8');
 const ids = (re, text) => new Set([...text.matchAll(re)].map((m) => m[1]));
 
 const rules = ids(/^### (R\d+)\b/gm, spec);

@@ -1,64 +1,63 @@
 // Glue between the Gherkin steps and the code. Every Then step asserts.
 import { Given, When, Then, Before } from '@cucumber/cucumber';
 import assert from 'node:assert/strict';
-import { replenish } from '../../src/replenish.mjs';
+import { decide } from '../../src/decide.mjs';
 import { plan } from '../../src/plan.mjs';
 
-// A valid line with nothing to order, so each scenario states only what it's about.
+// A valid reading with nothing to add, so each scenario states only what it's about.
 Before(function () {
   this.input = {
-    forecast: 0, safetyStock: 0, onHand: 0, inTransit: 0,
-    caseSize: 1, capacity: 1_000_000, countAgeHours: 1, lifeOnArrivalDays: 5,
+    demand: 0, headroom: 0, running: 0, pending: 0,
+    step: 1, quota: 1_000_000, metricsAgeMinutes: 1,
   };
 });
 
-// One line
-Given('the supplier case size is {int}', function (n) { this.input.caseSize = n; });
-Given("the store's shelf and backroom capacity is {int}", function (n) { this.input.capacity = n; });
-Given('the forecast until the next delivery plus one day is {int}', function (n) { this.input.forecast = n; });
-Given('the forecast is missing', function () { delete this.input.forecast; });
-Given('the safety stock is {int}', function (n) { this.input.safetyStock = n; });
-Given('{int} are on hand and {int} are in transit', function (onHand, inTransit) {
-  Object.assign(this.input, { onHand, inTransit });
+// One service
+Given('instances launch in groups of {int}', function (n) { this.input.step = n; });
+Given('the service quota is {int}', function (n) { this.input.quota = n; });
+Given('the forecast needs {int} instances', function (n) { this.input.demand = n; });
+Given('the forecast is missing', function () { delete this.input.demand; });
+Given('the headroom is {int} instance(s)', function (n) { this.input.headroom = n; });
+Given('{int} instance(s) are running and {int} are pending', function (running, pending) {
+  Object.assign(this.input, { running, pending });
 });
-Given('the stock count was taken {int} hours ago', function (h) { this.input.countAgeHours = h; });
-Given('the food arrives with {int} day(s) of life left', function (d) { this.input.lifeOnArrivalDays = d; });
+Given('the metrics were read {int} minute(s) ago', function (m) { this.input.metricsAgeMinutes = m; });
 
-When('replenishment runs', function () { this.result = replenish(this.input); });
+When('the scaler runs', function () { this.result = decide(this.input); });
 
-Then('the order is {int}', function (n) { assert.equal(this.result.order, n); });
-Then('no order is placed', function () { assert.equal(this.result.order, 0); });
+Then('{int} instances are added', function (n) { assert.equal(this.result.add, n); });
+Then('no instances are added', function () { assert.equal(this.result.add, 0); });
 Then('a {string} alert is raised', function (code) { assert.equal(this.result.alert, code); });
 Then('no alert is raised', function () { assert.equal(this.result.alert, null); });
 
-// The nightly batch
+// A batch of services
 const COLUMNS = {
-  sku: 'sku', forecast: 'forecast', safety: 'safetyStock', 'on hand': 'onHand', 'in transit': 'inTransit',
-  case: 'caseSize', capacity: 'capacity', 'count age': 'countAgeHours', life: 'lifeOnArrivalDays',
+  service: 'service', demand: 'demand', headroom: 'headroom', running: 'running', pending: 'pending',
+  step: 'step', quota: 'quota', 'metrics age': 'metricsAgeMinutes',
 };
 
-Given("tonight's lines are:", function (table) {
-  this.lines = table.hashes().map((row) => {
-    const line = {};
+Given('the readings are:', function (table) {
+  this.readings = table.hashes().map((row) => {
+    const reading = {};
     for (const [column, value] of Object.entries(row)) {
       const field = COLUMNS[column];
       assert.ok(field, `Unknown column "${column}" in the feature file`);
-      line[field] = field === 'sku' ? value : Number(value);
+      reading[field] = field === 'service' ? value : Number(value);
     }
-    return line;
+    return reading;
   });
 });
 
-When('the nightly batch runs', function () { this.batch = plan(this.lines); });
+When('the batch runs', function () { this.batch = plan(this.readings); });
 
 Then('the plan is:', function (table) {
-  const expected = table.hashes().map((r) => ({ sku: r.sku, order: Number(r.order), alert: r.alert || null }));
-  assert.deepEqual(this.batch.lines, expected);
+  const expected = table.hashes().map((r) => ({ service: r.service, add: Number(r.add), alert: r.alert || null }));
+  assert.deepEqual(this.batch.services, expected);
 });
 
-Then('the summary shows {int} lines, {int} ordered, {int} units', function (lines, ordered, units) {
+Then('the summary shows {int} services, {int} scaled, {int} instances added', function (services, scaled, instances) {
   const { summary } = this.batch;
-  assert.deepEqual({ lines: summary.lines, ordered: summary.ordered, units: summary.units }, { lines, ordered, units });
+  assert.deepEqual({ services: summary.services, scaled: summary.scaled, instances: summary.instances }, { services, scaled, instances });
 });
 
 Then('the summary counts {int} {string} alert(s)', function (n, code) {

@@ -1,0 +1,10 @@
+[
+  { "service": "search", "demand": 10, "headroom": 2, "running": 6, "pending": 0, "step": 2, "quota": 30, "metricsAgeMinutes": 1 },
+  { "service": "checkout", "demand": 12, "headroom": 2, "running": 8, "pending": 0, "step": 4, "quota": 40, "metricsAgeMinutes": 2 },
+  { "service": "payments", "demand": 31, "headroom": 2, "running": 20, "pending": 0, "step": 2, "quota": 27, "metricsAgeMinutes": 1 },
+  { "service": "emails", "demand": 4, "headroom": 1, "running": 6, "pending": 0, "step": 1, "quota": 20, "metricsAgeMinutes": 3 },
+  { "service": "reports", "demand": 8, "headroom": 2, "running": 2, "pending": 0, "step": 2, "quota": 20, "metricsAgeMinutes": 9 },
+  { "service": "images", "demand": 6, "headroom": 2, "running": -1, "pending": 0, "step": 2, "quota": 20, "metricsAgeMinutes": 1 },
+  { "service": "billing", "demand": 6, "headroom": 2, "running": 2, "pending": 0, "step": 0, "quota": 20, "metricsAgeMinutes": 1 },
+  { "service": "auth", "demand": 9, "headroom": 3, "running": 4, "pending": 2, "step": 3, "quota": 30, "metricsAgeMinutes": 0 }
+]
