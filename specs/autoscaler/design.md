@@ -133,6 +133,8 @@ The agent works from this folder, in this order: `spec.md`, then `design.md`, th
 
 `.github/CODEOWNERS` names a person as reviewer for `specs/`, `features/` and `test/`. It only blocks a merge when branch protection requires code-owner review, and on a one-person repo the author can't be the required reviewer, so there it's a prompt for review rather than a gate.
 
+The gate that does work on one-person repos is `.github/workflows/test-guard.yml`. A PR that changes or deletes an existing line in `features/`, `test/` or the checks fails unless a person added the `test-change-approved` label and the PR description gives a `Test change reason:` that names a spec ID. A new push removes the label. The reason names the rule so that, months later, a changed test can be traced to the spec change that moved it.
+
 ## 9. Risks
 
 | Risk | Mitigation |

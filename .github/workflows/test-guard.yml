@@ -1,0 +1,38 @@
+name: test-guard
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+permissions:
+  contents: read
+  pull-requests: write # only to take the approval label off after a new push
+concurrency:
+  group: test-guard-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: A new push needs a new approval
+        if: github.event.action == 'synchronize'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X DELETE "repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/labels/test-change-approved" >/dev/null 2>&1 || true
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check changes to existing tests, using the guard from the base branch
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          # Run the base branch's copy so a PR can't weaken the check that judges it.
+          mkdir -p "$RUNNER_TEMP/guard"
+          for f in check-test-changes.mjs test-change-guard.mjs; do
+            git show "$BASE_SHA:scripts/$f" > "$RUNNER_TEMP/guard/$f" 2>/dev/null || cp "scripts/$f" "$RUNNER_TEMP/guard/$f"
+          done
+          node "$RUNNER_TEMP/guard/check-test-changes.mjs"

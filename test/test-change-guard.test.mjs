@@ -1,0 +1,97 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { evaluate, lastLabelEvent, reasonFrom, specIdsFrom, touchedLines } from '../scripts/test-change-guard.mjs';
+
+const diff = `diff --git a/features/scale-up.feature b/features/scale-up.feature
+--- a/features/scale-up.feature
++++ b/features/scale-up.feature
+@@ -40 +40 @@
+-    Then the decision adds 0 instances
++    Then the decision adds 2 instances
+diff --git a/test/validate.test.mjs b/test/validate.test.mjs
+--- a/test/validate.test.mjs
++++ b/test/validate.test.mjs
+@@ -3,0 +4,2 @@
++test('a new test', () => {});
++
+diff --git a/src/decide.mjs b/src/decide.mjs
+--- a/src/decide.mjs
++++ b/src/decide.mjs
+@@ -1 +1 @@
+-export const MAX_METRICS_AGE_MINUTES = 5;
++export const MAX_METRICS_AGE_MINUTES = 10;
+diff --git a/test/performance.test.mjs b/test/performance.test.mjs
+deleted file mode 100644
+--- a/test/performance.test.mjs
++++ /dev/null
+@@ -1,2 +0,0 @@
+-test('10,000 services in under a second', () => {});
+-
+diff --git a/scripts/check-traceability.mjs b/scripts/check-traceability.mjs
+--- a/scripts/check-traceability.mjs
++++ b/scripts/check-traceability.mjs
+@@ -30 +29,0 @@
+---- a removed line that looks like a header
+`;
+
+const person = { event: 'labeled', label: { name: 'test-change-approved' }, actor: { login: 'simplymanas', type: 'User' }, performed_via_github_app: null };
+const specIds = specIdsFrom('### R1 Add enough\n### R3 Never scale on stale metrics\n### P1 Whole steps\n');
+const touched = touchedLines(diff);
+
+test('touchedLines finds changed and deleted lines in features/, test/ and the checks', () => {
+  assert.deepEqual(touched.map((t) => t.file), [
+    'features/scale-up.feature',
+    'test/performance.test.mjs',
+    'scripts/check-traceability.mjs',
+  ]);
+  assert.equal(touched[0].text, 'Then the decision adds 0 instances');
+  assert.equal(touched[2].text, '--- a removed line that looks like a header');
+});
+
+test('touchedLines ignores added lines, blank lines and src/', () => {
+  assert.equal(touched.some((t) => t.file.startsWith('src/')), false);
+  assert.equal(touched.some((t) => t.text === ''), false);
+  assert.equal(touched.some((t) => t.text.includes('a new test')), false);
+});
+
+test('adding tests needs no approval', () => {
+  assert.deepEqual(evaluate({ touched: [], labelEvent: null, reason: '', specIds }), []);
+});
+
+test('changing a test without the label fails', () => {
+  const problems = evaluate({ touched, labelEvent: null, reason: 'R3 on-call asked for 10 minutes, not 5', specIds });
+  assert.equal(problems.length, 1);
+  assert.match(problems[0], /must add the 'test-change-approved' label/);
+});
+
+test('the label added by a person, with a reason naming a spec ID, passes', () => {
+  assert.deepEqual(evaluate({ touched, labelEvent: person, reason: 'R3 on-call asked for 10 minutes, not 5', specIds }), []);
+});
+
+test('the label added by a bot or through an app fails', () => {
+  const bot = { ...person, actor: { login: 'github-actions[bot]', type: 'Bot' } };
+  const app = { ...person, performed_via_github_app: { name: 'some-agent' } };
+  assert.match(evaluate({ touched, labelEvent: bot, reason: 'R3 on-call asked for 10 minutes', specIds })[0], /not a person/);
+  assert.match(evaluate({ touched, labelEvent: app, reason: 'R3 on-call asked for 10 minutes', specIds })[0], /through the some-agent app/);
+});
+
+test('the reason must name an ID the spec has, and say why', () => {
+  const check = (reason) => evaluate({ touched, labelEvent: person, reason, specIds });
+  assert.match(check('')[0], /Test change reason: R3/);
+  assert.match(check('approved')[0], /must start with the rule or property ID/);
+  assert.match(check('R9 because reasons')[0], /the spec has no R9/);
+  assert.match(check('R3')[0], /Say why after R3/);
+});
+
+test('reasonFrom reads the line from a PR description', () => {
+  assert.equal(reasonFrom('## What changed\r\n\r\nTest change reason: R3 on-call asked for 10\r\n'), 'R3 on-call asked for 10');
+  assert.equal(reasonFrom('Test change reason:\nnext line'), '');
+  assert.equal(reasonFrom(null), '');
+});
+
+test('lastLabelEvent ignores a label that was taken off again', () => {
+  const off = { ...person, event: 'unlabeled' };
+  const other = { ...person, label: { name: 'bug' } };
+  assert.equal(lastLabelEvent([person, off]), null);
+  assert.equal(lastLabelEvent([off, person, other]), person);
+});

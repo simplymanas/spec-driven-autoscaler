@@ -13,6 +13,7 @@ Read these before changing anything.
 - Change `specs/autoscaler/spec.md`.
 - Change or delete an existing scenario, `Examples` row, test or assertion in `features/` or `test/`. If a test looks wrong, stop and say why. Don't edit it to pass.
 - Widen a threshold or tolerance (for example, 5 minutes to 10) to make a test pass.
+- Add or remove the `test-change-approved` label, or fill in the `Test change reason:` line in a PR. Those are a person's approval. CI fails any change to an existing line in `features/`, `test/` or the checks without them.
 
 ## Allowed
 
