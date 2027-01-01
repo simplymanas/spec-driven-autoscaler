@@ -20,6 +20,7 @@ For each service, decide how many instances to add in the next minute, so there'
 - The load forecast. It's an input; another team owns the model.
 - Launching instances. This component returns a decision; another system calls the cloud API.
 - Choosing instance types or regions.
+- Building the batch. Whatever collects the readings guarantees one reading per service. R7 is the backstop when it doesn't, not the owner of that guarantee.
 
 ## Inputs (one reading per service)
 
@@ -75,6 +76,8 @@ In a batch, each service is decided on its own. A reading with an alert adds not
 
 If the same `service` appears more than once in a batch, every reading for it adds 0 with `DUPLICATE_SERVICE`. We don't guess which reading is right.
 
+A `DUPLICATE_SERVICE` alert means the batch broke its guarantee (see Non-goals). Fixing it belongs upstream, not in this rule.
+
 ## Properties (must hold for every valid input, not just the examples)
 
 ### P1 The addition is always a whole number of steps, and never negative
@@ -110,3 +113,4 @@ When R2 doesn't apply and the need is positive, add − need < step.
 
 - Should stale metrics fall back to the last decision instead of adding 0? Needs the on-call team's view on outage risk against cost.
 - Planned events (a product launch, a big release) change the forecast but not this rule. Revisit if R2 binds often.
+- Who owns the job that builds the batch, and gets `DUPLICATE_SERVICE` alerts? Until that's named, a broken batch raises alerts that nobody is responsible for fixing.

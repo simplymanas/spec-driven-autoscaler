@@ -108,6 +108,7 @@ The threshold (5 minutes) is an exported constant, named after the spec's wordin
 
 - **Chosen:** `plan` finds duplicate services before deciding any reading.
 - **Rejected:** "last one wins". It silently drops data, and the spec says not to guess (R7).
+- **Note:** `plan` detects duplicates; it doesn't prevent them. One reading per service is the batch builder's guarantee (spec non-goals), and who owns that is still an open question.
 
 ## 7. Testing strategy
 
