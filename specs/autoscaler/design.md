@@ -84,7 +84,7 @@ The threshold (5 minutes) is an exported constant, named after the spec's wordin
 
 - **Chosen:** a library function, called by whatever runs the scaling loop.
 - **Rejected:** an HTTP service. It adds deployment, auth and retries, and none of the rules need them.
-- **Consequence:** the scenarios run in milliseconds with no setup, and any scheduler can call the function.
+- **Consequence:** the scenarios run in milliseconds with no setup, and any scheduler can call the function. `test/purity.test.mjs` fails if anything in `src/` imports a network, file or package module, so a task that brings the service back fails CI.
 
 ### D2 Bad data returns an alert, not an exception
 
@@ -118,6 +118,7 @@ The threshold (5 minutes) is an exported constant, named after the spec's wordin
 | Validation | node:test | Each field's edge cases for R5 | `test/validate.test.mjs` |
 | Traceability | script | Every R has a tagged scenario; every P has a property test | `scripts/check-traceability.mjs` |
 | Performance | node:test | 10,000 services in under 1 s | `test/performance.test.mjs` |
+| Purity | node:test | D1 and the constraints: `src/` imports only its own modules; no clock, randomness or runtime dependencies | `test/purity.test.mjs` |
 | Test changes | CI (`test-guard`) | Existing scenarios and tests change only with a person's label and a reason naming the rule | `scripts/check-test-changes.mjs`, `test/test-change-guard.test.mjs` |
 
 Why both examples and properties: the examples are where people agree on behaviour, because "8 running, need 6, add 8" is something a person can check by eye. But examples only cover the inputs someone thought of. The properties cover the rest: a random input that adds 5 instances when the step is 4 fails P1 even though no scenario asked about it.

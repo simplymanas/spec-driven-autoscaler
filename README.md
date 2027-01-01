@@ -6,7 +6,7 @@ The rule: every minute, an autoscaler decides how many instances to add to each 
 
 ```sh
 npm install
-npm test          # traceability check, then 15 Gherkin scenarios, then 23 unit and property tests
+npm test          # traceability check, then 15 Gherkin scenarios, then 26 unit and property tests
 npm run example   # decide a sample batch of services
 ```
 
