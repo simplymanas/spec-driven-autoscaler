@@ -104,3 +104,26 @@ test('a label added before the latest push fails, one added after passes', () =>
   assert.match(stale[0], /before the latest push at 2026-12-28T10:05:00Z/);
   assert.deepEqual(evaluate({ touched, labelEvent: labelled, reason, specIds, pushedAt: '2026-12-28T09:55:00Z' }), []);
 });
+
+const specDiff = `diff --git a/specs/autoscaler/spec.md b/specs/autoscaler/spec.md
+--- a/specs/autoscaler/spec.md
++++ b/specs/autoscaler/spec.md
+@@ -60 +60 @@
+-Metrics older than 5 minutes block scaling.
++Metrics older than 10 minutes block scaling.
+@@ -70,0 +71 @@
++### R8 A new rule
+`;
+
+test('changing an existing spec line needs the label and a reason naming the rule; adding one does not', () => {
+  const specTouched = touchedLines(specDiff);
+  assert.deepEqual(specTouched, [{ file: 'specs/autoscaler/spec.md', text: 'Metrics older than 5 minutes block scaling.' }]);
+  assert.match(evaluate({ touched: specTouched, labelEvent: person, reason: 'widened', specIds })[0], /must start with the rule or property ID/);
+  assert.deepEqual(evaluate({ touched: specTouched, labelEvent: person, reason: 'R3 on-call asked for 10 minutes, not 5', specIds }), []);
+});
+
+test('a change to the checks alone needs a reason, but not a spec ID', () => {
+  const checksOnly = touched.filter((t) => t.file.startsWith('scripts/'));
+  assert.match(evaluate({ touched: checksOnly, labelEvent: person, reason: '', specIds })[0], /<why the check had to change>/);
+  assert.deepEqual(evaluate({ touched: checksOnly, labelEvent: person, reason: 'word the failure message for check-only PRs', specIds }), []);
+});

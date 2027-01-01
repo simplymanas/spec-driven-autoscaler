@@ -2,12 +2,16 @@
 export const LABEL = 'test-change-approved';
 
 const TESTS = [/^features\//, /^test\//];
+const SPECS = [/^specs\//];
 const CHECKS = [/^scripts\/check-/, /^scripts\/test-change-guard\.mjs$/, /^\.github\/workflows\//];
 
 export const isTestFile = (path) => TESTS.some((re) => re.test(path));
 export const isCheckFile = (path) => CHECKS.some((re) => re.test(path));
+export const isSpecFile = (path) => SPECS.some((re) => re.test(path));
+// Changes to the spec or the tests must name the rule or property they change.
+const needsSpecId = (path) => isTestFile(path) || isSpecFile(path);
 
-// Lines that existed before the PR and were changed or deleted, from
+// Lines in the tests, the spec or the checks that existed before the PR and were changed or deleted, from
 // `git diff --unified=0 --no-renames`. Added lines are fine; blank lines are ignored.
 export function touchedLines(diff) {
   const touched = [];
@@ -21,7 +25,7 @@ export function touchedLines(diff) {
       continue;
     }
     if (!file || !line.startsWith('-') || line.slice(1).trim() === '') continue;
-    if (isTestFile(file) || isCheckFile(file)) touched.push({ file, text: line.slice(1).trim() });
+    if (isTestFile(file) || isSpecFile(file) || isCheckFile(file)) touched.push({ file, text: line.slice(1).trim() });
   }
   return touched;
 }
@@ -65,9 +69,12 @@ export function evaluate({ touched, labelEvent, reason, specIds, pushedAt }) {
     }
   }
 
+  const idNeeded = files.some(needsSpecId);
   if (!reason) {
-    problems.push('Add a line to the PR description: "Test change reason: R3 <why the test had to change>".');
-  } else if (files.some(isTestFile)) {
+    problems.push(idNeeded
+      ? 'Add a line to the PR description: "Test change reason: R3 <why it had to change>", naming the rule or property it changes.'
+      : 'Add a line to the PR description: "Test change reason: <why the check had to change>".');
+  } else if (idNeeded) {
     const id = reason.match(/^(R\d+|P\d+)\b/)?.[1];
     if (!id) problems.push('The test change reason must start with the rule or property ID it changes, for example "R3 on-call asked for 10 minutes, not 5".');
     else if (!specIds.has(id)) problems.push(`The test change reason names ${id}, but the spec has no ${id}.`);
