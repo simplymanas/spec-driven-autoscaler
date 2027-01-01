@@ -23,7 +23,7 @@ Needs Node.js 22.12 or later.
 | 5. Code | [src/](src/) | `validate.mjs` (R5), `decide.mjs` (R1–R5), `plan.mjs` (R6, R7) |
 | 6. Properties | [test/properties.test.mjs](test/properties.test.mjs) | P1–P5 on thousands of random inputs (fast-check) |
 | 7. Traceability | [scripts/check-traceability.mjs](scripts/check-traceability.mjs) | Fails if a rule has no scenario or a property has no test |
-| 8. Test-change guard | [.github/workflows/test-guard.yml](.github/workflows/test-guard.yml), [scripts/check-test-changes.mjs](scripts/check-test-changes.mjs) | Fails a PR that changes existing scenarios or tests without a person's approval (see below) |
+| 8. Test-change guard | [.github/workflows/test-guard.yml](.github/workflows/test-guard.yml), [scripts/check-test-changes.mjs](scripts/check-test-changes.mjs) | Fails a PR that changes the existing spec, scenarios or tests without a person's approval (see below) |
 
 ## What each layer catches
 
@@ -39,12 +39,12 @@ Examples are where people agree on behaviour. Properties cover the inputs nobody
 
 [AGENTS.md](AGENTS.md) holds the rules (Claude Code reads it through [CLAUDE.md](CLAUDE.md)). In short: the spec, existing scenarios and existing tests are fixed unless a person agrees; make the tests pass by changing `src/`. [.github/CODEOWNERS](.github/CODEOWNERS) names a reviewer for `specs/`, `features/` and `test/`; turn on branch protection with code-owner review to make that a gate.
 
-That gate doesn't work on a one-person repo, so CI adds one that does. [test-guard](.github/workflows/test-guard.yml) fails a pull request that changes or deletes an existing line in `features/`, `test/` or the checks themselves, unless:
+That gate doesn't work on a one-person repo, so CI adds one that does. [test-guard](.github/workflows/test-guard.yml) fails a pull request that changes or deletes an existing line in `specs/`, `features/`, `test/` or the checks themselves, unless:
 
 - a person (not a bot, not an app) added the `test-change-approved` label, and
-- the PR description has a line like `Test change reason: R3 on-call asked for 10 minutes, not 5`, naming a rule or property the spec has.
+- the PR description has a line like `Test change reason: R3 on-call asked for 10 minutes, not 5`, naming a rule or property the spec has. (A change to the checks alone needs a reason but no ID.)
 
-Adding scenarios and tests needs no label. A label added before the latest push doesn't count, and a new push takes it off, so the approval always covers the latest diff. (The time check matters on PRs from forks, where the workflow can't remove labels.) The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
+Adding rules, scenarios and tests needs no label. A label added before the latest push doesn't count, and a new push takes it off, so the approval always covers the latest diff. (The time check matters on PRs from forks, where the workflow can't remove labels.) The guard runs from the base branch's copy, so a PR can't weaken the check that judges it. What it can't tell apart: an agent using your own GitHub token looks like you. Keep the agent's token unable to edit labels, or run it as its own account.
 
 A failing check only blocks a merge if branch protection requires it. Here, `main` requires `guard`, `test (22)` and `test (24)` to pass, with admins included, and allows no force-pushes. Without that, the guard is a red mark you can merge past.
 
